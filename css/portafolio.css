@@ -323,6 +323,7 @@
 .pf .ssel .chk { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; align-items: start; font-size: .82rem; line-height: 1.3; cursor: pointer; }
 .pf .ssel .chk input { width: 16px; height: 16px; margin-top: 2px; accent-color: var(--olive); }
 .pf .ssel .chk.off { opacity: .6; cursor: default; }
+.pf .ssel .shint { display: inline-flex; gap: 4px; align-items: center; margin-top: 2px; font-size: .78rem; font-weight: 700; color: var(--cherry); }
 .pf .combo-in { position: relative; }
 .pf .sugg { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 15; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 12px 30px rgba(0,0,0,.18); max-height: 340px; overflow-y: auto; padding: 4px; }
 .pf .sugg button { display: block; width: 100%; text-align: left; border: 0; background: transparent; border-radius: 6px; padding: 8px 10px; font-size: .88rem; }
