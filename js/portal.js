@@ -957,6 +957,24 @@ const TAR_FIELDS = [
     hint: "Las tarifas que importes en «Tarifas» con el dmc_id de este cliente. Con más de un tarifario marcado, el cliente elige cuál ver en Tarifas y en Portafolio. Sin esta casilla, sus tarifas especiales (si tiene) siguen reemplazando a las generales." }
 ];
 const tarValues = d => Object.fromEntries(TARIFARIOS.map(([k]) => ["tar_" + k, tarifariosOf(d).includes(k)]));
+/* Tarifarios en el momento de aprobar o crear el acceso (ET, 10-dic-2026): antes solo se asignaban con «Editar» el DMC.
+   Con una agencia que ya existe salen marcados los suyos; con una nueva, el Tarifario DMC. Autor: Dr. Mauricio Rodríguez Herrera. */
+function tarPicker(dmcId) {
+  const f = formFields(TAR_FIELDS.map(x => Object.assign({}, x, { hint: null })), {});
+  const el = h("div", { class: "p-tarpick" }, h("p", { class: "p-hint" }, "Tarifarios que verá la agencia (puedes cambiarlos después con «Editar» en DMC):"), f.el);
+  const set = id => { const d = id && S.dmcs.find(x => x.id === id); f.set(d ? tarValues(d) : { tar_dmc: true, tar_nac: false, tar_per: false }); };
+  set(dmcId);
+  return { el, set, get: () => f.get(), show: on => { el.hidden = !on; } };
+}
+// Guarda en la agencia los tarifarios elegidos al aprobar o crear el acceso (solo si cambiaron)
+async function saveTar(dmcId, v) {
+  const d = S.dmcs.find(x => x.id === dmcId); if (!d) return;
+  const data = tarifariosData(v, d);
+  if (tarifariosOf(Object.assign({}, d, data)).join() === tarifariosOf(d).join() && (!data.tipo || data.tipo === (d.tipo || "dmc"))) return;
+  data.actualizado = ts();
+  await commitDmc([bt => bt.update(dref("dmcs", dmcId), data)], data);
+  Object.assign(d, data);
+}
 // Guardar un DMC con «tarifarios» falla con permiso denegado mientras las reglas nuevas no estén publicadas: se dice claro
 async function commitDmc(ops, data) {
   try { await commit(ops); }
@@ -3274,16 +3292,17 @@ async function uniqueDmcId(base) {
   }
   throw userErr("No se pudo generar un identificador único para la agencia.");
 }
-async function createDmcFromSolicitud(u) {
+// tar: tarifarios elegidos al aprobar (tarifariosData); sin ellos, el Tarifario DMC de siempre
+async function createDmcFromSolicitud(u, tar) {
   const s = u.solicitud || {};
   const id = await uniqueDmcId(s.agencia || u.nombre);
-  const data = {
+  const data = Object.assign({
     nombre: s.agencia || u.nombre, nit: s.nit || "", pais: s.pais || "", ciudad: s.ciudad || "", contacto: s.contacto || u.nombre,
     email: u.email || "", telefono: s.telefono || u.whatsapp || "", activo: true, creado: ts(), actualizado: ts()
-  };
+  }, tar || {});
   // Web y mensaje de la solicitud → notas internas (la agencia no las ve)
   const notas = [s.web && "Web: " + s.web, s.mensaje].filter(Boolean).join("\n").slice(0, 2000);
-  await commit([bt => bt.set(dref("dmcs", id), data), bt => bt.set(dref("dmcs_privado", id), { notas, actualizado: ts() })]);
+  await commitDmc([bt => bt.set(dref("dmcs", id), data), bt => bt.set(dref("dmcs_privado", id), { notas, actualizado: ts() })], data);
   S.dmcs.push(Object.assign({ id }, data, { creado: new Date() }));
   S.dmcs.sort((a, b) => collate(a.nombre, b.nombre));
   return id;
@@ -3319,17 +3338,21 @@ function approvalCard(host) {
   // Agencia que ya existe con el mismo NIT o nombre (p. ej. un segundo usuario de la misma agencia)
   const same = S.dmcs.find(d => (digits(s.nit) && digits(d.nit) === digits(s.nit)) || (s.agencia && norm(d.nombre) === norm(s.agencia)));
   const note = h("p", { class: "p-hint" });
+  const tp = tarPicker(u.dmcId || (same && same.id));        // tarifarios de la agencia, ahí mismo (10-dic-2026)
   const sync = () => {
     note.textContent = rolSel.value !== "dmc" ? "Tendrá acceso interno del equipo (leads, clientes y reservas)."
       : u.dmcId ? `Queda vinculado a la agencia ${dmcName(u.dmcId)}.`
       : same ? `Se vinculará a la agencia que ya existe: ${same.nombre}.` : "Se creará la agencia con los datos de la solicitud.";
+    tp.show(rolSel.value === "dmc");
   };
   rolSel.addEventListener("change", sync); sync();
-  card("Aprobar solicitud de acceso", who, h("div", { class: "p-grid" }, labeled("Aprobar como", rolSel)), note,
+  card("Aprobar solicitud de acceso", who, h("div", { class: "p-grid" }, labeled("Aprobar como", rolSel)), note, tp.el,
     h("div", { class: "p-actions" },
       btn("Aprobar", e => busy(e.currentTarget, async () => {
-        const r = rolSel.value;
-        const d = r !== "dmc" ? null : (u.dmcId || (same && same.id) || await createDmcFromSolicitud(u));
+        const r = rolSel.value, tv = r === "dmc" ? tp.get() : null, tar = tv ? tarifariosData(tv, null) : null;    // valida antes de guardar nada
+        const ex = r === "dmc" ? u.dmcId || (same && same.id) : null;
+        if (ex) await saveTar(ex, tv);
+        const d = r !== "dmc" ? null : (ex || await createDmcFromSolicitud(u, tar));
         await setUser(u, { rol: r, estado: "activo", dmcId: d });
         finish(r);
       }), "btn--primary"),
@@ -3419,12 +3442,16 @@ function userCard(u, redraw, onWelcome) {
   const estSel = selectEl([["pendiente", "Pendiente"], ["activo", "Activo"], ["bloqueado", "Bloqueado"]], u.estado, { id: uid("est"), disabled: self });
   const dmcOpts = () => [["", "— Sin DMC —"]].concat(S.dmcs.map(d => [d.id, d.nombre + (d.activo === false ? " (inactiva)" : "")]));
   const dmcSel = selectEl(dmcOpts(), u.dmcId || "", { id: uid("dmc") });
+  // Por aprobar (agencia): los tarifarios se eligen aquí mismo; al elegir una agencia que ya existe, salen los suyos (10-dic-2026)
+  const tp = !self && u.rol === "dmc" && u.estado !== "activo" ? tarPicker(u.dmcId) : null;
+  if (tp) dmcSel.addEventListener("change", () => tp.set(dmcSel.value));
   async function save(over) {
     const o = over || {};
     const r = o.rol || rolSel.value, e = o.estado || estSel.value;
     let d = "dmcId" in o ? o.dmcId : dmcSel.value;
     if (r !== "dmc") d = "";
     if (r === "dmc" && e === "activo" && !d) throw userErr("Para activar un usuario de agencia, primero asígnale una agencia (o usa «Aprobar agencia»).");
+    if (tp && !over && r === "dmc" && e === "activo" && d) await saveTar(d, tp.get());     // activado con «Guardar cambios»
     const upd = { rol: r, estado: e, dmcId: d || null, actualizado: ts() };
     await fs.updateDoc(dref("users", u.id), upd);
     Object.assign(u, upd);
@@ -3434,14 +3461,16 @@ function userCard(u, redraw, onWelcome) {
   const acts = [btn("Guardar cambios", e => busy(e.currentTarget, () => save()), "btn--primary")];
   if (!self && u.rol === "dmc" && u.estado !== "activo") acts.push(btn("Aprobar DMC", e => busy(e.currentTarget, async () => {
     let d = dmcSel.value;
-    if (!d && s) d = await createDmcFromSolicitud(u);
+    const tv = tp ? tp.get() : null, tar = tv ? tarifariosData(tv, null) : null;      // valida antes de guardar nada
+    if (!d && s) d = await createDmcFromSolicitud(u, tar);
+    else if (d && tv) await saveTar(d, tv);
     if (!d) throw userErr("Elige el DMC al que pertenece este usuario.");
     await save({ rol: "dmc", estado: "activo", dmcId: d });
     if (onWelcome) onWelcome(u);            // el mensaje de acceso listo para enviar
   }), "btn--brand"));
   if (!self && u.estado === "activo" && onWelcome) acts.push(btn("Mensaje de acceso", () => onWelcome(u)));
   if (s && !u.dmcId && u.rol === "dmc") acts.push(btn("Solo crear el DMC", e => busy(e.currentTarget, async () => {
-    const id = await createDmcFromSolicitud(u);
+    const id = await createDmcFromSolicitud(u, tp ? tarifariosData(tp.get(), null) : null);
     clear(dmcSel); dmcOpts().forEach(([v, l]) => add(dmcSel, h("option", { value: v }, l)));
     dmcSel.value = id;
     notify(`DMC creado (${id}). Revisa y pulsa «Guardar cambios».`);
@@ -3464,6 +3493,7 @@ function userCard(u, redraw, onWelcome) {
         kv("Teléfono", s.telefono), kv("Web", s.web && safeUrl(s.web) ? h("a", { href: s.web, target: "_blank", rel: "noopener noreferrer" }, s.web) : s.web),
         kv("Mensaje", s.mensaje), kv("Autorizó datos", s.aceptaDatos ? `Sí (versión ${s.versionPolitica || "—"})` : "No"), kv("Idioma", s.idioma))) : null,
     h("div", { class: "p-grid" }, labeled("Rol", rolSel), labeled("Estado", estSel), labeled("DMC", dmcSel)),
+    tp ? tp.el : null,
     self ? h("p", { class: "p-hint" }, "Es tu cuenta: no puedes cambiar tu propio rol ni estado (evita quedarte sin acceso).") : null,
     h("div", { class: "p-actions" }, acts));
 }
@@ -3533,10 +3563,15 @@ function accountForm(host, presetRol, onDone, preset) {
     { name: "modo", label: "Clave de acceso", type: "select", options: [["temporal", "Asignar una clave temporal ahora (te la muestro para enviarla)"], ["correo", "Enviarle un correo para que cree su clave"]] },
     { name: "clave", label: "Clave temporal (puedes cambiarla)", max: 40 }
   ], Object.assign({ rol: presetRol || "asesor", idiomas: "es", modo: "temporal", clave: tempPass() }, preset || {}));
+  // Rol DMC: los tarifarios de la agencia elegida, ahí mismo (10-dic-2026)
+  const tp = tarPicker(f.inputs.dmcId.value);
+  const tpSync = () => { tp.set(f.inputs.dmcId.value); tp.show(f.inputs.rol.value === "dmc" && !!f.inputs.dmcId.value); };
+  f.inputs.dmcId.addEventListener("change", tpSync); f.inputs.rol.addEventListener("change", tpSync); tpSync();
   const form = mkForm(async () => {
     const v = f.get();
     if (v.rol === "dmc" && !v.dmcId) throw userErr("Elige el DMC para una cuenta de rol DMC.");
     if (v.modo === "temporal" && String(v.clave || "").length < 8) throw userErr("La clave temporal debe tener al menos 8 caracteres.");
+    if (v.rol === "dmc") await saveTar(v.dmcId, tp.get());
     let res;
     try { res = await createAccount(v); }
     catch (e) {
@@ -3552,7 +3587,7 @@ function accountForm(host, presetRol, onDone, preset) {
     if (onDone) await onDone();
   },
   h("p", { class: "p-muted" }, "Con clave temporal: te muestro el acceso para enviarlo por WhatsApp o correo, y la persona confirma su correo al entrar. Con correo: Firebase le envía un enlace para crear su clave (revisa que no llegue a spam)."),
-  f.el,
+  f.el, tp.el,
   h("div", { class: "p-form-actions" }, h("button", { type: "submit", class: "btn btn--primary" }, "Crear cuenta"), btn("Cancelar", () => clear(host))));
   add(host, h("div", { class: "p-card p-card--form" }, h("h2", { class: "p-h2" }, "Crear cuenta"), form));
   focusHeading(host);
@@ -3680,7 +3715,7 @@ function agencyAccessForm(host, onDone) {
     let id = slugify(v.nombre).slice(0, 60);
     if (!/^[a-z0-9-]{2,60}$/.test(id)) throw userErr("Escribe un nombre de agencia válido.");
     const ya = S.dmcs.find(d => d.id === id || (v.nit && digits(d.nit) && digits(d.nit) === digits(v.nit)));
-    if (ya) id = ya.id;
+    if (ya) { id = ya.id; await saveTar(id, v); }        // ya existía: quedan los tarifarios marcados aquí
     else await commitDmc([bt => bt.set(dref("dmcs", id), Object.assign({ nombre: v.nombre, nit: v.nit, pais: v.pais, ciudad: v.ciudad, contacto: v.contacto, email: v.email, telefono: v.telefono, activo: true, creado: ts(), actualizado: ts() }, tar, v.fichasPdf ? { fichasPdf: true } : {})),
       bt => bt.set(dref("dmcs_privado", id), { notas: v.notas, actualizado: ts() })], tar);
     const acc = { nombre: v.contacto, email: v.email, whatsapp: v.telefono, rol: "dmc", dmcId: id, modo: "temporal", clave: v.clave, idiomas: "es" };

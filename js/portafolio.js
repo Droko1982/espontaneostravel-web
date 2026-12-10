@@ -94,7 +94,7 @@ const UI = {
     capB2B: "Tarifa publicada hasta {0} pax; grupos mayores: consultar", capB2C: "Hasta {0} personas", langB2B: "Español / inglés (otros idiomas con suplemento de guianza)", langC: "Español / inglés",
     r_h: "Arma tu ruta", r_l: "Elige aeropuerto, hotel y tours. La ruta se dibuja en el mapa con distancias por carretera, tiempos estimados y el vehículo según el número de pasajeros.",
     r1: "Grupo", r_pax: "Pasajeros", r_start: "Primer día de tours", r_d1: "Día 1 (el de llegada)", r_pick: "Elige…", r_pax_ph: "Número de pasajeros", ap_pick: "Elige una opción…", ap_air: "Aeropuertos", ap_land: "Por carretera", land_from: "Terrestre desde {0}", land_to: "Terrestre a {0}", veh_need: "Escribe el número de pasajeros y te sugerimos el vehículo.", tot_need: "Escribe el número de pasajeros para calcular el total.", day: "Día {0}", veh_sug: "Vehículo sugerido", see_fleet: "ver flota",
-    r2: "Llegada y salida", r_arr: "Llegada (aeropuerto o terrestre)", r_dep: "Salida (aeropuerto o terrestre)", no_tr: "Sin traslado",
+    r2: "Llegada y salida", r_arr: "Llegada (aeropuerto o terrestre)", r_dep: "Salida (aeropuerto o terrestre)", r_dd: "Día del traslado de salida", dd_auto: "Automático · día {0} (después del último tour)", al_dep_after: "Día {0}: hay tours después del traslado de salida (día {1}). Revisa el día de la salida o el del tour.", al_dep_same: "Día {0}: tour y traslado de salida el mismo día. Revisa que la hora del vuelo deje tiempo para el tour.", no_tr: "Sin traslado",
     r3: "Hotel", h_ph: "Escribe el nombre del hotel…", h_note: "Primero salen los hoteles aliados de ET y los del tarifario de traslados; mientras escribes también se busca en el mapa abierto. Si no aparece, búscalo como dirección o ubícalo con su enlace de Google Maps, sus coordenadas, su Plus Code o tocándolo en el mapa.",
     h_ally: "Aliado ET", h_recent: "Usado antes", h_osm: "Buscar «{0}» en el mapa abierto", h_new: "Ubicar «{0}» con un enlace, coordenadas, Plus Code o en el mapa", h_change: "Cambiar", h_searching: "Buscando…", h_none: "No encontré ese hotel en el mapa abierto. Pega su enlace de Google Maps o tócalo en el mapa.",
     h_place: "Ubicar «{0}»", h_link: "Enlace de Google Maps, coordenadas, Plus Code o dirección", h_link_ph: "Enlace, «4.8312, -75.7612», «6R2F+5V Pereira» o la dirección", h_locate: "Ubicar", h_link_note: "Sirve el enlace largo de Google Maps (el de la barra del navegador), las coordenadas en cualquier formato (4.8312, -75.7612 · 4°49'52\"N 75°45'40\"W), el Plus Code que muestra Google en la ficha del lugar (6R2F+5V Pereira) o la dirección. Los enlaces cortos (maps.app.goo.gl) no traen la ubicación.",
@@ -126,14 +126,14 @@ const UI = {
     c_drivers: "Conductores", c_contact: "Contacto", c_imp_conv: "Convenciones de impacto",
     veh_l: "Vehículo de la ruta", veh_auto: "Sugerido: {0} ({1})", veh_auto0: "Sugerido según el número de pasajeros", veh_cap: "{0} a {1} pax", veh_capx: "{0} a {1} pax, máx. {2}", veh_nofit: "no alcanza para {0} pax",
     veh_vip: "confort superior", veh_supl: "con suplemento", veh_diff: "Elegiste un vehículo distinto al sugerido: la tarifa puede cambiar y ET la confirma al reservar.", veh_diff27: "Elegiste un vehículo más grande que el asignado: el total suma el suplemento por cambio de vehículo de cada tour y traslado (ver Transporte).", veh_sup: "Suplemento {0}: {1} por vehículo, según tu tarifario.",
-    cv_row: "Cambio de vehículo · {0}: {1} ({2})", cv_t: "Suplemento por cambio de vehículo", cv_s: "Si el grupo elige un vehículo más grande que el asignado por número de pasajeros, se cobra la diferencia como suplemento: valor total del servicio por vehículo (no por persona). En traslados, por trayecto (llegada + salida = dos trayectos). Solo se cobra al subir a un vehículo mayor; de 20 a 30 pax el grupo ya va en el Bus de 25 a 30 y no hay cambio. «Arma tu ruta» lo suma en una línea aparte, como valor total, solo cuando eliges otro vehículo.",
+    cv_row: "Cambio de vehículo · {0}: {1} ({2})", cv_t: "Suplemento por cambio de vehículo", cv_s: "Si el grupo elige un vehículo más grande que el asignado por número de pasajeros, se cobra la diferencia como suplemento: valor total del servicio por vehículo (no por persona). En traslados, por trayecto (llegada + salida = dos trayectos). Solo existen estos cambios: Duster → Van H1 o Traffic · Van H1 → Traffic o Master / Sprinter · Traffic → Master / Sprinter · Master / Sprinter → Busetón 20 · Busetón 20 → Bus 25 a 30 (los demás salen con «—»); de 20 a 30 pax el grupo ya va en el Bus de 25 a 30 y no hay cambio. «Arma tu ruta» lo suma en una línea aparte, como valor total, solo cuando eliges otro vehículo.",
     cv_tours: "Tours: {0}", cv_tras: "Traslados: {0}", cv_asg: "Asignado ↓ / elegido →", cv_note: "Tours de hasta 5 h: tabla de 4 horas; de 6 h o más: tabla de 8 horas.",
     cv_extra: "Otros vehículos: SUV Jetour, tarifa de la Duster + 7 % en cada tour y traslado · Jeep Willys, {0} por vehículo en cada tour (traslados por cotizar) · Vehículo accesible, tarifa de la Duster (sin suplemento).",
     cv_need: "Indica el número de pasajeros para ver el suplemento por cambio de vehículo.", cv_vals: "Suplemento por cambio de vehículo para {0} pax (valor total por vehículo): {1}.",
     cv_none: "Sin suplemento: es el vehículo asignado (o uno menor) para {0} pax.", cv_jetour: "SUV Jetour: tarifa de la Duster + 7 % en cada tour y traslado de la ruta.",
     cv_willys: "Jeep Willys: {0} por vehículo en cada tour; los traslados se cotizan aparte.", cv_acc: "Vehículo accesible: misma tarifa de la Duster, sin suplemento.",
     cv_route: "En tu ruta suma {0} (valor total del servicio, no por persona).", cv_det: "{0}: {1} → {2}", cv_dpct: "{0}: +7 % de {1} × {2} pax", cv_h4: "tabla 4 h", cv_h8: "tabla 8 h",
-    veh_up: "Cambiar a un vehículo más grande", veh_asg: "Asignado por número de pasajeros: {0} ({1})", veh_cls: "tarifa {0}", veh_spec: "Otros vehículos (tarifa especial)", veh_max: "Para {0} pax el vehículo asignado ya es el Bus de 25 a 30: no hay cambio de vehículo.", veh_small: "No es más grande que el asignado para {0} pax", veh_reset2: "{0} ya no es más grande que el vehículo asignado para {1} pax: volvimos al asignado.",
+    veh_up: "Cambiar a un vehículo más grande", veh_asg: "Asignado por número de pasajeros: {0} ({1})", veh_spec: "Otros vehículos (tarifa especial)", veh_max: "Para {0} pax el vehículo asignado ya es el Bus de 25 a 30: no hay cambio de vehículo.", veh_small: "No es más grande que el asignado para {0} pax", veh_reset2: "{0} no es un cambio permitido desde el vehículo asignado para {1} pax: volvimos al asignado.",
     tot_sub: "Subtotal neto por pasajero", tot_srv: "Servicios por pasajero × {0} pax", tot_g: "Total neto del grupo ({0} pax)", tot_vt: "valor total del servicio, no por persona",
     sp_t: "Suplementos opcionales", sp_n: "{0} elegido(s)", sp_none: "Ninguno elegido", sp_row: "{0} · {1}", sp_jeep: "incluido: el Jeep Willys ya es el vehículo de la ruta", sp_list: "Suplementos opcionales",
     sp_pp: "por persona", sp_veh: "por vehículo, ida y regreso (Jeep de 6 pax)", sp_dia: "por día", sp_grp: "total del grupo", sp_gui: "por servicio de guía", sp_loc: "según locación", sp_def: "unidad por confirmar", sp_xveh: "{0} × {1} vehículo(s)", sp_xdia: "{0} × 1 día", sp_fin: "incluido por la finca elegida", sp_hint: "Tu hotel está en {0}: revisa si aplica", cv_t4: "tour de 4 h {0}", cv_t8: "tour de 8 h {0}", cv_eden: "traslado El Edén {0} por trayecto", cv_mate: "traslado Matecaña {0} por trayecto", cv_pct: "{0} (+7 % de la tarifa)",
@@ -209,7 +209,7 @@ const UI = {
     capB2B: "Rate published up to {0} pax; larger groups: ask us", capB2C: "Up to {0} people", langB2B: "Spanish / English (other languages with guiding supplement)", langC: "Spanish / English",
     r_h: "Build a route", r_l: "Choose airport, hotel and tours. The route is drawn on the map with road distances, estimated times and the vehicle for your group size.",
     r1: "Group", r_pax: "Passengers", r_start: "First tour day", r_d1: "Day 1 (arrival day)", r_pick: "Choose…", r_pax_ph: "Number of passengers", ap_pick: "Choose an option…", ap_air: "Airports", ap_land: "By road", land_from: "By road from {0}", land_to: "By road to {0}", veh_need: "Enter the number of passengers to get a vehicle suggestion.", tot_need: "Enter the number of passengers to calculate the total.", day: "Day {0}", veh_sug: "Suggested vehicle", see_fleet: "see fleet",
-    r2: "Arrival and departure", r_arr: "Arrival (airport or by road)", r_dep: "Departure (airport or by road)", no_tr: "No transfer",
+    r2: "Arrival and departure", r_arr: "Arrival (airport or by road)", r_dep: "Departure (airport or by road)", r_dd: "Departure transfer day", dd_auto: "Automatic · day {0} (after the last tour)", al_dep_after: "Day {0}: there are tours after the departure transfer (day {1}). Check the departure day or the tour day.", al_dep_same: "Day {0}: tour and departure transfer on the same day. Make sure the flight time leaves room for the tour.", no_tr: "No transfer",
     r3: "Hotel", h_ph: "Type the hotel name…", h_note: "ET partner hotels and hotels from the transfer rate sheet come first; the open map is also searched as you type. If it isn't there, search it as an address or locate it with its Google Maps link, its coordinates, its Plus Code or by tapping the map.",
     h_ally: "ET partner", h_recent: "Used before", h_osm: "Search «{0}» on the open map", h_new: "Locate «{0}» with a link, coordinates, Plus Code or on the map", h_change: "Change", h_searching: "Searching…", h_none: "I couldn't find that hotel on the open map. Paste its Google Maps link or tap it on the map.",
     h_place: "Locate «{0}»", h_link: "Google Maps link, coordinates, Plus Code or address", h_link_ph: "Link, «4.8312, -75.7612», «6R2F+5V Pereira» or the address", h_locate: "Locate", h_link_note: "Use the long Google Maps link (from the browser bar), coordinates in any format (4.8312, -75.7612 · 4°49'52\"N 75°45'40\"W), the Plus Code Google shows on the place card (6R2F+5V Pereira) or the address. Short links (maps.app.goo.gl) carry no location.",
@@ -241,14 +241,14 @@ const UI = {
     c_drivers: "Drivers", c_contact: "Contact", c_imp_conv: "Impact conventions",
     veh_l: "Route vehicle", veh_auto: "Suggested: {0} ({1})", veh_auto0: "Suggested by number of passengers", veh_cap: "{0} to {1} pax", veh_capx: "{0} to {1} pax, max. {2}", veh_nofit: "too small for {0} pax",
     veh_vip: "superior comfort", veh_supl: "with supplement", veh_diff: "You chose a vehicle other than the suggested one: the rate may change and ET confirms it when booking.", veh_diff27: "You chose a larger vehicle than the assigned one: the total adds the vehicle upgrade supplement for each tour and transfer (see Transport).", veh_sup: "Supplement {0}: {1} per vehicle, from your rate sheet.",
-    cv_row: "Vehicle upgrade · {0}: {1} ({2})", cv_t: "Vehicle upgrade supplement", cv_s: "If the group chooses a larger vehicle than the one assigned by number of passengers, the difference is charged as a supplement: total value of the service per vehicle (not per person). Transfers: per leg (arrival + departure = two legs). Only charged when moving up to a larger vehicle; from 20 to 30 pax the group already travels in the 25-30 seat bus and there is no change. «Build a route» adds it on a separate line, as a total value, only when you choose another vehicle.",
+    cv_row: "Vehicle upgrade · {0}: {1} ({2})", cv_t: "Vehicle upgrade supplement", cv_s: "If the group chooses a larger vehicle than the one assigned by number of passengers, the difference is charged as a supplement: total value of the service per vehicle (not per person). Transfers: per leg (arrival + departure = two legs). Only these changes exist: Duster → Van H1 or Traffic · Van H1 → Traffic or Master / Sprinter · Traffic → Master / Sprinter · Master / Sprinter → Busetón 20 · Busetón 20 → 25-30 seat bus (the others show «—»); from 20 to 30 pax the group already travels in the 25-30 seat bus and there is no change. «Build a route» adds it on a separate line, as a total value, only when you choose another vehicle.",
     cv_tours: "Tours: {0}", cv_tras: "Transfers: {0}", cv_asg: "Assigned ↓ / chosen →", cv_note: "Tours up to 5 h: 4-hour table; 6 h or longer: 8-hour table.",
     cv_extra: "Other vehicles: Jetour SUV, Duster rate + 7% on each tour and transfer · Jeep Willys, {0} per vehicle on each tour (transfers on request) · Accessible vehicle, Duster rate (no supplement).",
     cv_need: "Enter the number of passengers to see the vehicle upgrade supplement.", cv_vals: "Vehicle upgrade supplement for {0} pax (total per vehicle): {1}.",
     cv_none: "No supplement: this is the assigned vehicle (or a smaller one) for {0} pax.", cv_jetour: "Jetour SUV: Duster rate + 7% on each tour and transfer of the route.",
     cv_willys: "Jeep Willys: {0} per vehicle on each tour; transfers are quoted separately.", cv_acc: "Accessible vehicle: same rate as the Duster, no supplement.",
     cv_route: "In your route it adds {0} (total value of the service, not per person).", cv_det: "{0}: {1} → {2}", cv_dpct: "{0}: +7% of {1} × {2} pax", cv_h4: "4-hour table", cv_h8: "8-hour table",
-    veh_up: "Change to a larger vehicle", veh_asg: "Assigned by number of passengers: {0} ({1})", veh_cls: "{0} rate", veh_spec: "Other vehicles (special rate)", veh_max: "For {0} pax the assigned vehicle is already the 25-30 seat bus: no vehicle change.", veh_small: "Not larger than the assigned vehicle for {0} pax", veh_reset2: "{0} is no longer larger than the assigned vehicle for {1} pax: back to the assigned one.",
+    veh_up: "Change to a larger vehicle", veh_asg: "Assigned by number of passengers: {0} ({1})", veh_spec: "Other vehicles (special rate)", veh_max: "For {0} pax the assigned vehicle is already the 25-30 seat bus: no vehicle change.", veh_small: "Not larger than the assigned vehicle for {0} pax", veh_reset2: "{0} is not an allowed change from the assigned vehicle for {1} pax: back to the assigned one.",
     tot_sub: "Net subtotal per passenger", tot_srv: "Services per passenger × {0} pax", tot_g: "Net total for the group ({0} pax)", tot_vt: "total value of the service, not per person",
     sp_t: "Optional supplements", sp_n: "{0} selected", sp_none: "None selected", sp_row: "{0} · {1}", sp_jeep: "included: the Jeep Willys is already the route vehicle", sp_list: "Optional supplements",
     sp_pp: "per person", sp_veh: "per vehicle, round trip (6-pax Jeep)", sp_dia: "per day", sp_grp: "group total", sp_gui: "per guide service", sp_loc: "depends on location", sp_def: "unit to be confirmed", sp_xveh: "{0} × {1} vehicle(s)", sp_xdia: "{0} × 1 day", sp_fin: "included with the chosen farm", sp_hint: "Your hotel is in {0}: check whether it applies", cv_t4: "4-hour tour {0}", cv_t8: "8-hour tour {0}", cv_eden: "El Edén transfer {0} per leg", cv_mate: "Matecaña transfer {0} per leg", cv_pct: "{0} (+7% of the rate)",
@@ -649,6 +649,7 @@ function sanitizeR(R) {
   R.start = +R.start === 1 || +R.start === 2 ? +R.start : 0;
   const apOk = a => a === "" || !!apById(a);
   if (!apOk(R.arr)) R.arr = null; if (!apOk(R.dep)) R.dep = null;
+  R.dd = Math.round(+R.dd) >= 1 && Math.round(+R.dd) <= DD_MAX ? Math.round(+R.dd) : 0;      // día del traslado de salida (0 = automático)
   R.tours = (Array.isArray(R.tours) ? R.tours : []).filter(t => t && byId[t.id]).map(t => ({ id: t.id, day: Math.min(12, Math.max(1, Math.round(+t.day) || 2)), z: typeof t.z === "string" && (byId[t.id].zones || []).includes(t.z) ? t.z : "",
     g: typeof t.g === "string" && (GUIDE_RE.test(t.g) || t.g === GUIDE_TC) && PR.svc.has(t.g) ? t.g : "",
     s: Array.isArray(t.s) ? t.s.filter(x => typeof x === "string" && x.length <= 300).slice(0, 20) : [] }));      // suplementos opcionales elegidos (por nombre)
@@ -748,7 +749,8 @@ function skeleton() {
             <label class="field">${tx("r_start")}<select data-r="rstart"><option value="">${tx("r_pick")}</option><option value="1">${tx("r_d1")}</option><option value="2">${tx("day", 2)}</option></select></label></div>
             <div class="veh" data-r="rveh"></div></div>
           <div class="step"><h3><span class="k">2</span>${tx("r2")}</h3>
-            <div class="row2"><label class="field">${tx("r_arr")}<select data-r="rarr"></select></label><label class="field">${tx("r_dep")}<select data-r="rdep"></select></label></div></div>
+            <div class="row2"><label class="field">${tx("r_arr")}<select data-r="rarr"></select></label><label class="field">${tx("r_dep")}<select data-r="rdep"></select></label></div>
+            <div class="row2"><span></span><label class="field">${tx("r_dd")}<select data-r="rdd"></select></label></div></div>
           <div class="step"><h3><span class="k">3</span>${tx("r3")}</h3><div data-r="rhbox"></div><span class="note">${tx("h_note")}</span></div>
           <div class="step"><h3><span class="k">4</span>${tx("r4")}</h3><div class="titems" data-r="rtours"></div><div class="ralerts" data-r="ralerts" aria-live="polite"></div>
             <label class="field">${tx("r_add")}<select data-r="radd"></select></label></div>
@@ -858,6 +860,8 @@ function bindStatic() {
   const apVal = v => (v === "?" ? null : v);
   $r("rarr").addEventListener("change", e => { S.R.arr = apVal(e.target.value); saveR(); renderRoute(); floatRoute(); });
   $r("rdep").addEventListener("change", e => { S.R.dep = apVal(e.target.value); saveR(); renderRoute(); floatRoute(); });
+  $r("rdd").addEventListener("change", e => { S.R.dd = +e.target.value || 0; saveR(); renderRoute(); floatRoute();
+    const a = routeAlerts().find(x => x.lv === "warn" && x.dep); if (a) toast(a.txt, 7000); });
   $r("radd").addEventListener("change", e => { if (e.target.value) { toggleTour(e.target.value); floatRoute(); } });
   $r("rfit").addEventListener("click", () => floatRoute(true));
   $r("flx").addEventListener("click", closeFloat);
@@ -1682,7 +1686,10 @@ function bindAdd(root) {
 /* ---------- arma tu ruta ---------- */
 // Ruta vacía: pasajeros y primer día sin elegir (0), aeropuertos sin elegir (null; "" es «Sin traslado»)
 // veh: "" = el vehículo sugerido por número de pasajeros; o el id del que eligió la agencia (data/portafolio.json → vehicles)
-const EMPTY_R = () => ({ pax: 0, start: 0, arr: null, dep: null, hotel: null, finca: "", veh: "", tours: [] });
+// Día del traslado de salida: el que elija la agencia (S.R.dd, 10-dic-2026) o, en automático, el siguiente al último tour
+const DD_MAX = 13;
+const depDay = tours => S.R.dd || Math.max(+S.R.start || 0, ...tours.map(t => t.day)) + 1;
+const EMPTY_R = () => ({ pax: 0, start: 0, arr: null, dep: null, dd: 0, hotel: null, finca: "", veh: "", tours: [] });
 const saveR = () => { ss.set("pf27-ruta", S.R); S.listDirty = true; };
 function toggleTour(id) {
   if (inRoute(id)) S.R.tours = S.R.tours.filter(t => t.id !== id);
@@ -1793,8 +1800,10 @@ function buildRoute() {
     const tp = tourPoint(e, h, t.z); const pts = [[h.lat, h.lon], ...(e.stops || []).map(s => [s[0], s[1]]), [tp.lat, tp.lon]];
     let km = 0, min = 0; for (let i = 1; i < pts.length; i++) { const li = legInfo(pts[i - 1], pts[i]); km += li.km; min += li.min; }
     legs.push({ type: "x", day: t.day, n: ++n, pts, to: [tp.lat, tp.lon], title: tr(e, "name"), sub: `${tp.label} · ${String(tr(e, "dur")).toLowerCase()} · ${tx("go_back")}${t.g ? " · " + gLabel(t.g) : ""}`, km, min, id: e.id }); });
-  if (h && apById(R.dep)) { const a = apById(R.dep), i = apLeg(a, h, true); const lastDay = Math.max(R.start, ...tours.map(t => t.day)) + 1;
-    legs.push({ type: "t", day: lastDay, n: ++n, from: [h.lat, h.lon], to: apPt(a), title: a.land ? tx("dep_leg_t", h.name, a.city) : tx("dep_leg", h.name, a.id), sub: tx(a.land ? "dep_sub_t" : "dep_sub"), ...i }); }
+  if (h && apById(R.dep)) { const a = apById(R.dep), i = apLeg(a, h, true);
+    legs.push({ type: "t", dep: true, day: depDay(tours), n: ++n, from: [h.lat, h.lon], to: apPt(a), title: a.land ? tx("dep_leg_t", h.name, a.city) : tx("dep_leg", h.name, a.id), sub: tx(a.land ? "dep_sub_t" : "dep_sub"), ...i }); }
+  // Con el día de salida elegido, la salida va en su día (al final de ese día) y se renumera el recorrido
+  if (R.dd) { legs.sort((x, y) => x.day - y.day || !!x.dep - !!y.dep); legs.forEach((l, k) => { l.n = k + 1; }); }
   return legs;
 }
 /* ---------- horarios: que los tours de un mismo día no se crucen ni pasen de una jornada razonable ----------
@@ -1853,7 +1862,14 @@ function daySchedule(day) {
   }
   return al;
 }
-const routeAlerts = () => [...new Set(S.R.tours.map(t => t.day))].sort((a, b) => a - b).flatMap(daySchedule);
+const routeAlerts = () => [...new Set(S.R.tours.map(t => t.day))].sort((a, b) => a - b).flatMap(daySchedule).concat(depAlerts());
+// Día del traslado de salida elegido por la agencia (10-dic-2026): tours después de la salida (aviso) o el mismo día (información)
+function depAlerts() {
+  const R = S.R; if (!R.dd || !R.hotel || !apById(R.dep)) return [];
+  const out = [...new Set(R.tours.filter(t => t.day > R.dd).map(t => t.day))].sort((a, b) => a - b).map(d => ({ day: d, lv: "warn", dep: true, txt: tx("al_dep_after", d, R.dd) }));
+  if (R.tours.some(t => t.day === R.dd)) out.push({ day: R.dd, lv: "info", dep: true, txt: tx("al_dep_same", R.dd) });
+  return out;
+}
 function curve(a, b, u, bend = .18) { const [x1, y1] = P(...a), [x2, y2] = P(...b); const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1; return `M${x1},${y1} Q${mx - dy * bend},${my + dx * bend} ${x2},${y2}`; }
 function routeSvg(u) {
   if (S.tab !== "ruta" && !S.R.tours.length && !S.R.hotel) return "";
@@ -1879,20 +1895,42 @@ function transferCode(h, ap) {
    Valor total del servicio por vehículo según el vehículo asignado por pasajeros (reglas de tours y de traslados) y el elegido.
    Vehículos del portal → categoría del tarifario; el accesible usa la tarifa de la Duster. Sin categoría (VIP, Willys): por cotizar. */
 // 2-dic-2026 (ET, SUPLEMENTO_CAMBIO_VEHICULO_2027.xlsx): el vehículo mayor es el «Bus 25 a 30» (antes «Busetón 20 + apoyo»).
-const VEH_CLASE = { duster: "Duster", accesible: "Duster", h1: "Van H1", traffic: "Traffic", master: "Master", sprinter: "Busetón 20", micro: "Busetón 20", buseton: "Bus 25 a 30" };
+// 10-dic-2026 (ET, SUPLEMENTO_CAMBIO_VEHICULO_2027_DIC04.xlsx): una sola clase «Master / Sprinter» y solo estos cambios:
+// Duster → Van H1 o Traffic · Van H1 → Traffic o Master / Sprinter · Traffic → Master / Sprinter · Master / Sprinter → Busetón 20 ·
+// Busetón 20 → Bus 25 a 30. En la tabla nueva los demás vienen en null. Autor de la plataforma: Dr. Mauricio Rodríguez Herrera.
+const VEH_CLASE = { duster: "Duster", accesible: "Duster", h1: "Van H1", traffic: "Traffic", master: "Master / Sprinter", sprinter: "Master / Sprinter", micro: "Busetón 20", buseton: "Bus 25 a 30" };
 const CV_SRV = { AXM: "traslado_aeropuerto_eden_por_trayecto", PEI: "traslado_aeropuerto_matecana_por_trayecto" };
 const CV_AP = { AXM: "El Edén", PEI: "Matecaña" };
-// Clase del tarifario de un vehículo de la flota. Mientras el mercado importado siga con la tabla del 25-nov, el busetón cae en su última clase.
-function vClase(id) { const K = MKT() && MKT().cveh; let c = VEH_CLASE[id] || null; if (c && K && K.vehiculos.indexOf(c) < 0 && id === "buseton") c = K.vehiculos[K.vehiculos.length - 1]; return c; }
-const vIdx = id => { const K = MKT() && MKT().cveh, c = vClase(id); return K && c ? K.vehiculos.indexOf(c) : -1; };
+const CV_TIPO = { tours: ["tour_4_horas", "tour_8_horas"], traslados: ["traslado_aeropuerto_eden_por_trayecto", "traslado_aeropuerto_matecana_por_trayecto"] };
+// Mientras el mercado importado siga con la tabla del 2-dic («Master», todos los cambios a un vehículo mayor), se aplican igual los
+// cambios permitidos del 10-dic: así ningún cambio que ya no existe se puede elegir antes de reimportar las condiciones.
+const CV_OK = { Duster: ["Van H1", "Traffic"], "Van H1": ["Traffic", "Master / Sprinter"], Traffic: ["Master / Sprinter"], "Master / Sprinter": ["Busetón 20"], "Busetón 20": ["Bus 25 a 30"] };
+const cvName = c => (c === "Master" ? "Master / Sprinter" : c);          // nombre en pantalla (ET: «Master / Sprinter»)
+// Clase del tarifario de un vehículo de la flota, con el nombre que trae el mercado importado
+function vClase(id) {
+  const K = MKT() && MKT().cveh; let c = VEH_CLASE[id] || null; if (!c || !K || K.vehiculos.indexOf(c) >= 0) return c;
+  if (c === "Master / Sprinter" && K.vehiculos.indexOf("Master") >= 0) return "Master";
+  return id === "buseton" ? K.vehiculos[K.vehiculos.length - 1] : c;
+}
+const cvIdx = c => { const K = MKT() && MKT().cveh; return K && c ? K.vehiculos.indexOf(c) : -1; };
 // Tabla según la duración del tour (ET, 2-dic-2026): hasta 5 h → tour de 4 horas; 6 h o más → tour de 8 horas
 const cvTourSrv = e => ((+e.hrs || 4) <= 5 ? "tour_4_horas" : "tour_8_horas");
 // Experiencias móviles (no incluyen transporte): no llevan suplemento por cambio de vehículo
 const noTrans = e => (e.noIncl || []).some(x => /^transporte/i.test(x));
 // Jetour (VIP), Willys (suplemento) y accesible: tarifa especial (Carolina, 25-nov-2026); se ofrecen aparte si alcanzan para el grupo
 const vSpecial = v => !!(v.vip || v.suplemento || v.acc);
-// ¿Se puede elegir para la ruta? Con la tabla 2027, solo un vehículo de clase mayor a la del asignado (o uno especial que alcance)
-const vehOffer = (v, p) => { if (!fitsV(v, p)) return false; if (!(MKT() && MKT().cveh) || !p || vSpecial(v)) return true; return vIdx(v.id) > vIdx(vehFor(p).id); };
+// ¿Existe el cambio as → el en un tipo de servicio (tours o traslados)? Solo si la tabla trae valor (y es uno de los permitidos)
+const cvOk = (tipo, as, el) => (CV_OK[cvName(as)] || []).includes(cvName(el)) && CV_TIPO[tipo].some(k => cvVal(k, as, el) != null);
+// ¿Se puede elegir para la ruta? Con la tabla 2027, solo un cambio que exista desde el vehículo asignado: en tours y en traslados
+// (el asignado puede ser distinto en cada uno) el elegido es el mismo o uno permitido, y en al menos uno es más grande.
+const vehOffer = (v, p) => {
+  if (!fitsV(v, p)) return false; if (!(MKT() && MKT().cveh) || !p || vSpecial(v)) return true;
+  if (v.id === vehFor(p).id) return false;
+  const el = vClase(v.id); if (cvIdx(el) < 0) return false;
+  let up = false;
+  for (const tipo of ["tours", "traslados"]) { const as = vehAsignado(p, tipo); if (!as || as === el) continue; if (!cvOk(tipo, as, el)) return false; up = true; }
+  return up;
+};
 function vehAsignado(p, tipo) {
   const R = (MKT().cveh.reglas || {})[tipo] || {};
   for (const [veh, txt] of Object.entries(R)) { const n = String(txt).match(/\d+/g).map(Number); if (p >= n[0] && p <= n[1]) return veh; }
@@ -1910,9 +1948,9 @@ function cvSup(srv, tipo, p, base) {
   const el = vClase(v.id), as = vehAsignado(p, tipo);
   if (!el || !as) return undefined;
   if (K.vehiculos.indexOf(el) <= K.vehiculos.indexOf(as)) return 0;            // solo al subir a un vehículo mayor
-  if (!srv || !K.servicios[srv]) return undefined;
+  if (!srv || !K.servicios[srv] || !cvOk(tipo, as, el)) return undefined;
   const val = cvVal(srv, as, el);
-  return val == null ? undefined : { t: val, as, el };
+  return val == null ? undefined : { t: val, as: cvName(as), el: cvName(el) };
 }
 // Nota bajo el vehículo elegido: el valor del suplemento según los pasajeros de la ruta
 function cvInfo(v, p) {
@@ -1921,7 +1959,7 @@ function cvInfo(v, p) {
   if (v.id === "willys") return tx("cv_willys", cop(WILLYS_TOUR));
   if (v.id === "accesible") return tx("cv_acc");
   const el = vClase(v.id), K = MKT().cveh; if (!el) return tx("veh_diff");
-  const up = tipo => { const as = vehAsignado(p, tipo); return as && K.vehiculos.indexOf(el) > K.vehiculos.indexOf(as) ? as : null; };
+  const up = tipo => { const as = vehAsignado(p, tipo); return as && K.vehiculos.indexOf(el) > K.vehiculos.indexOf(as) && cvOk(tipo, as, el) ? as : null; };
   const aT = up("tours"), aX = up("traslados"), parts = [];
   if (aT) [["tour_4_horas", "cv_t4"], ["tour_8_horas", "cv_t8"]].forEach(([k, l]) => { const x = cvVal(k, aT, el); if (x != null) parts.push(tx(l, cop(x))); });
   if (aX) [["traslado_aeropuerto_eden_por_trayecto", "cv_eden"], ["traslado_aeropuerto_matecana_por_trayecto", "cv_mate"]].forEach(([k, l]) => { const x = cvVal(k, aX, el); if (x != null) parts.push(tx(l, cop(x))); });
@@ -2010,6 +2048,9 @@ function renderRoute() {
   const apO = D.airports.map(a => `<option value="${a.id}">${a.id} · ${esc(a.name)} (${esc(a.city)})</option>`).join("");
   const apSel = k => `<option value="?">${tx("ap_pick")}</option><optgroup label="${esc(tx("ap_air"))}">${apO}</optgroup><optgroup label="${esc(tx("ap_land"))}">${LAND.map(a => `<option value="${a.id}">${esc(tx(k, a.city))}</option>`).join("")}</optgroup><option value="">${tx("no_tr")}</option>`;
   $r("rarr").innerHTML = apSel("land_from"); $r("rdep").innerHTML = apSel("land_to"); $r("rarr").value = R.arr == null ? "?" : R.arr; $r("rdep").value = R.dep == null ? "?" : R.dep;
+  { const dd = $r("rdd"), auto = Math.max(+R.start || 0, ...R.tours.map(t => t.day)) + 1, on = !!apById(R.dep);
+    dd.innerHTML = `<option value="">${esc(tx("dd_auto", auto))}</option>` + [...Array(DD_MAX)].map((_, i) => `<option value="${i + 1}">${tx("day", i + 1)}</option>`).join("");
+    dd.value = R.dd ? String(R.dd) : ""; dd.disabled = !on; dd.closest(".row2").hidden = !on; }
   renderHotelBox();
   const list = R.tours.slice().sort((a, b) => a.day - b.day);
   $r("rtours").innerHTML = list.length ? list.map(t => { const e = byId[t.id], v = priceAt(e.id, R.pax); return `<div class="ti"><span class="th">${e.fotos[0] ? `<img src="${ph640(e.fotos[0])}" alt="">` : `<span class="ph sm"></span>`}</span>
@@ -2055,9 +2096,8 @@ function renderRoute() {
 function renderVehPick() {
   const R = S.R, box = $r("rveh"), sug = R.pax ? vehFor(R.pax) : null, cur = routeVeh();
   if (!cur) { box.className = "veh"; box.innerHTML = `${ic("bus")}<span>${tx("veh_need")}</span>`; return; }
-  // Con la tabla 2027: la clase del tarifario cuando el nombre del vehículo no la dice («Microbús · … · tarifa Busetón 20»)
-  const cls = v => { const c = MKT() && MKT().cveh && !vSpecial(v) ? vClase(v.id) : null; return c && !norm(vehName(v)).includes(norm(c)) ? " · " + tx("veh_cls", c) : ""; };
-  const opt = v => `<option value="${esc(v.id)}"${fitsV(v, R.pax) ? "" : " disabled"}>${esc(vehName(v))} · ${esc(vehCap(v))}${v.vip ? " · " + tx("veh_vip") : ""}${v.suplemento ? " · " + tx("veh_supl") : ""}${fitsV(v, R.pax) ? "" : " · " + tx("veh_nofit", R.pax)}${cls(v)}</option>`;
+  // 10-dic-2026 (ET): sin el texto «tarifa …» junto a cada vehículo; el suplemento se ve debajo, con el vehículo elegido
+  const opt = v => `<option value="${esc(v.id)}"${fitsV(v, R.pax) ? "" : " disabled"}>${esc(vehName(v))} · ${esc(vehCap(v))}${v.vip ? " · " + tx("veh_vip") : ""}${v.suplemento ? " · " + tx("veh_supl") : ""}${fitsV(v, R.pax) ? "" : " · " + tx("veh_nofit", R.pax)}</option>`;
   const cvK = !!(MKT() && MKT().cveh);
   // Tabla 2027 (ET, 2-dic-2026): el selector solo ofrece vehículos más grandes que el asignado; los de tarifa especial, aparte
   const up = cvK && R.pax ? D.vehicles.filter(v => !vSpecial(v) && vehOffer(v, R.pax)) : null, spc = up ? D.vehicles.filter(v => vSpecial(v) && fitsV(v, R.pax)) : null;
@@ -2065,8 +2105,8 @@ function renderVehPick() {
   const sup = !cvK && vehChosen() && cur.suplemento && !S.wl ? svcAt(cur.suplemento, Math.min(R.pax || 1, capOf(cur))) ?? svcAt(cur.suplemento, 1) : null;
   const cvT = cvK && vehChosen() && R.pax ? routeTotals().cvTot : 0;
   box.className = "veh vehpick";
-  box.innerHTML = `<label class="field">${tx("veh_l")}<select data-r="rvsel"><option value="">${sug ? esc(tx(cvK ? "veh_asg" : "veh_auto", vehName(sug), vehCap(sug)) + (cvK ? cls(sug) : "")) : tx("veh_auto0")}</option>${opts}</select></label>
-    ${up && !up.length ? `<p class="fnote">${ic("info", "sm")}<span>${esc(tx("veh_max", R.pax))}</span></p>` : ""}
+  box.innerHTML = `<label class="field">${tx("veh_l")}<select data-r="rvsel"><option value="">${sug ? esc(tx(cvK ? "veh_asg" : "veh_auto", vehName(sug), vehCap(sug))) : tx("veh_auto0")}</option>${opts}</select></label>
+    ${up && !up.length && vehAsignado(R.pax, "tours") === MKT().cveh.vehiculos.slice(-1)[0] ? `<p class="fnote">${ic("info", "sm")}<span>${esc(tx("veh_max", R.pax))}</span></p>` : ""}
     <div class="vinfo">${ic("bus")}<span><b>${esc(vehName(cur))}</b>${cur.equipaje ? " · " + esc(cur.equipaje) : ""} · <a href="#" data-r="seeveh">${tx("see_fleet")}</a></span></div>
     ${vehChosen() && cvK ? `<p class="fnote money">${ic("info", "sm")}<span>${esc(cvInfo(cur, R.pax))}${cvT ? ` <b>${esc(tx("cv_route", cop(cvT)))}</b>` : ""}</span></p>` : ""}
     ${vehChosen() && !cvK ? `<p class="fnote">${ic("info", "sm")}<span>${esc(tx("veh_diff"))}${sup != null ? `<span class="money"> ${esc(tx("veh_sup", cur.suplemento, cop(sup)))}</span>` : ""}</span></p>` : ""}`;
@@ -2349,9 +2389,9 @@ function renderTrans(hl) {
 // idiomas; Mercado Nacional: solo la guía en español. Los dos: suplementos de servicios (SU-ET004, 005, 013, 014 y 015).
 function cvHtml(C) {
   const cols = C.vehiculos.slice(1), rows = C.vehiculos.slice(0, -1), R = C.reglas || {};     // todas las clases (2-dic-2026: hasta Bus 25 a 30)
-  const tbl = k => { const S = C.servicios[k]; if (!S) return ""; return `<h4>${esc(S.nombre)}</h4><div class="tbl-wrap" tabindex="0" role="region" aria-label="${esc(S.nombre)}"><table><thead><tr><th>${tx("cv_asg")}</th>${cols.map(c => `<th class="r">${esc(c)}</th>`).join("")}</tr></thead>
-    <tbody>${rows.map(a => `<tr><th scope="row">${esc(a)}</th>${cols.map(c => { const v = ((S.total_por_vehiculo || {})[a] || {})[c]; return `<td class="r">${typeof v === "number" ? cop(v) : "—"}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`; };
-  const reg = o => Object.entries(o || {}).map(([v, t]) => `${v} ${t}`).join(" · ");
+  const tbl = k => { const S = C.servicios[k]; if (!S) return ""; return `<h4>${esc(S.nombre)}</h4><div class="tbl-wrap" tabindex="0" role="region" aria-label="${esc(S.nombre)}"><table><thead><tr><th>${tx("cv_asg")}</th>${cols.map(c => `<th class="r">${esc(cvName(c))}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map(a => `<tr><th scope="row">${esc(cvName(a))}</th>${cols.map(c => { const v = ((S.total_por_vehiculo || {})[a] || {})[c]; return `<td class="r">${typeof v === "number" ? cop(v) : "—"}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>`; };
+  const reg = o => Object.entries(o || {}).map(([v, t]) => `${cvName(v)} ${t}`).join(" · ");
   return `<div class="section money" id="pf-cveh"><h3>${tx("cv_t")}</h3><p class="note">${tx("cv_s")}</p>
     <ul class="ul"><li>${esc(tx("cv_tours", reg(R.tours)))}</li><li>${esc(tx("cv_tras", reg(R.traslados)))}</li></ul>
     ${["tour_4_horas", "tour_8_horas", "traslado_aeropuerto_eden_por_trayecto", "traslado_aeropuerto_matecana_por_trayecto"].map(tbl).join("")}<p class="note">${tx("cv_note")}</p><p class="note">${esc(tx("cv_extra", cop(WILLYS_TOUR)))}</p></div>`;
@@ -2680,7 +2720,8 @@ function kitItin(sel) {
   if (A) items.push(Object.assign({ k: "arr", day: 1, ap: A, code: transferCode(h, A.id) }, apLeg(A, h)));
   tours.forEach(t => { const f = t.id === "finca" && R.finca && finById[R.finca];
     items.push({ k: "tour", day: t.day, id: t.id, fin: f && f.sup && !suplOf(byId[t.id]).length ? { name: f.name, sup: f.sup } : null, sp: suplSel(byId[t.id], t) }); });     // con el listado 2027, el de la finca se elige en los suplementos
-  if (Dp) items.push(Object.assign({ k: "dep", day: Math.max(+R.start || 0, ...tours.map(t => t.day)) + 1, ap: Dp, code: transferCode(h, Dp.id) }, apLeg(Dp, h, true)));
+  if (Dp) items.push(Object.assign({ k: "dep", day: depDay(tours), ap: Dp, code: transferCode(h, Dp.id) }, apLeg(Dp, h, true)));
+  if (R.dd) items.sort((a, b) => a.day - b.day || (a.k === "dep") - (b.k === "dep") || (b.k === "arr") - (a.k === "arr"));       // salida en su día
   const inR = new Set(tours.map(t => t.id));
   return { items, extras: [...sel].filter(id => !inR.has(id) && byId[id]), hotel: h ? { name: h.name, muni: h.muni } : null, vehQ: vehChosen(),
     noTr: (!A && R.arr !== "") || (!Dp && R.dep !== "") };
