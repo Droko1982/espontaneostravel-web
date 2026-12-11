@@ -104,8 +104,11 @@
   }
 
   /* Reseñas de Google: r = EspoData.resenas() · ctx: { t, lang }
-     Las reseñas se muestran en su idioma original (lang del bloque). Van en una fila que se desplaza sola:
-     la lista se repite una vez (copia oculta para lectores de pantalla) para que el movimiento no tenga cortes. */
+     Las reseñas se muestran en su idioma original (lang del bloque); solo se traducen los textos de la interfaz.
+     Lista (<ul>) en una fila que se desplaza sola (js/main.js → initReviewsCarousel): la lista se repite una vez para que el
+     movimiento no tenga cortes; la copia va con aria-hidden e inert (los lectores de pantalla y el teclado solo ven la original).
+     Todo el texto va en el HTML (Google lo lee sin interacción); «Leer más» solo aparece si el texto no cabe en 5 líneas.
+     10-dic-2026: botón de pausa / reproducir, deslizable con el dedo, fuente de cada reseña. Autor: Dr. Mauricio Rodríguez Herrera. */
   // "{n} día|{n} días": la primera forma para 1, la segunda para el resto
   const nForm = (s, n) => { const f = String(s).split("|"); return (f.length > 1 && +n !== 1 ? f[1] : f[0]).replace("{n}", n); };
   const LOCALE = { es: "es-CO", en: "en-GB", fr: "fr-FR", de: "de-DE", pt: "pt-BR", it: "it-IT" };
@@ -116,20 +119,27 @@
     return isNaN(d) ? "" : new Intl.DateTimeFormat(LOCALE[lang] || "es-CO", { month: "short", year: "numeric", timeZone: "UTC" }).format(d);
   }
   const stars = n => "★★★★★".slice(0, Math.round(n)) + "☆☆☆☆☆".slice(0, 5 - Math.round(n));
+  const ICO_PAUSE = '<svg class="ico-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/></svg>';
+  const ICO_PLAY = '<svg class="ico-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>';
   function resenas(r, ctx) {
     const t = ctx.t, lang = ctx.lang || "es", sc = score(r.calificacion, lang);
     const ext = ' target="_blank" rel="noopener"';
+    const item = (d, copy) => `<li class="reviews__item"${copy ? ' aria-hidden="true" inert' : ""}><figure class="review">
+    <span class="review__stars" role="img" aria-label="${esc(t("rev_stars").replace("{r}", d.estrellas))}">${stars(d.estrellas)}</span>
+    <blockquote${d.idioma ? ` lang="${esc(d.idioma)}"` : ""}>${esc(d.texto)}</blockquote>
+    ${d.texto.length > 140 ? `<button class="review__more" type="button" aria-expanded="false" data-less="${esc(t("rev_less"))}" hidden>${esc(t("rev_more"))}</button>` : ""}
+    <figcaption><span class="review__ava" aria-hidden="true">${esc(d.nombre.charAt(0))}</span><span class="review__who"><b>${esc(d.nombre)}</b><span class="review__src">${esc(t("rev_src").replace("{s}", d.fuente || r.fuente || "Google"))}${d.fecha ? ` · ${esc(month(d.fecha, lang))}` : ""}</span></span></figcaption>
+  </figure></li>`;
     return `<div class="reviews__summary reveal">
   <span class="reviews__score">${esc(sc)}</span>
   <span class="reviews__stars" role="img" aria-label="${esc(t("rev_stars").replace("{r}", sc))}">${stars(r.calificacion)}</span>
 </div>
-${r.destacadas.length ? `<div class="reviews__marquee">
-  <div class="reviews__track">
-  ${[0, 1].map(copy => r.destacadas.map(d => `<figure class="review"${copy ? ' aria-hidden="true"' : ""}>
-    <span class="review__stars" role="img" aria-label="${esc(t("rev_stars").replace("{r}", d.estrellas))}">${stars(d.estrellas)}</span>
-    <blockquote${d.idioma ? ` lang="${esc(d.idioma)}"` : ""}>${esc(d.texto)}</blockquote>
-    <figcaption><span class="review__ava" aria-hidden="true">${esc(d.nombre.charAt(0))}</span><b>${esc(d.nombre)}</b>${d.fecha ? `<span>${esc(month(d.fecha, lang))}</span>` : ""}</figcaption>
-  </figure>`).join("\n  ")).join("\n  ")}
+${r.destacadas.length ? `<div class="reviews__carousel">
+  <button class="reviews__toggle" type="button" aria-pressed="false" aria-label="${esc(t("rev_pause"))}" data-pause="${esc(t("rev_pause"))}" data-play="${esc(t("rev_play"))}" hidden>${ICO_PAUSE}${ICO_PLAY}</button>
+  <div class="reviews__marquee" tabindex="0" role="region" aria-label="${esc(t("rev_title"))}">
+  <ul class="reviews__track">
+  ${[0, 1].map(copy => r.destacadas.map(d => item(d, copy)).join("\n  ")).join("\n  ")}
+  </ul>
   </div>
 </div>` : ""}
 <div class="reviews__cta">

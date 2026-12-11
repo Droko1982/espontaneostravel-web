@@ -127,9 +127,11 @@
       visible: Number(r.calificacion) > 0,
       calificacion: Math.min(5, Number(r.calificacion)), actualizado: r.actualizado || "",
       url_ver: https(r.url_ver), url_escribir: https(r.url_escribir),
-      destacadas: (r.destacadas || []).filter(d => d && d.texto && d.nombre).slice(0, 6).map(d => ({
+      fuente: String(r.fuente || "Google").slice(0, 40),
+      // Hasta 40 reseñas en el carrusel (antes 6, cuando eran tarjetas fijas)
+      destacadas: (r.destacadas || []).filter(d => d && d.texto && d.nombre).slice(0, 40).map(d => ({
         nombre: String(d.nombre), texto: String(d.texto), estrellas: Math.max(1, Math.min(5, Math.round(Number(d.estrellas) || 5))),
-        fecha: /^\d{4}-\d{2}/.test(d.fecha || "") ? d.fecha.slice(0, 7) : "", idioma: /^[a-z]{2}$/.test(d.idioma || "") ? d.idioma : "" }))
+        fecha: /^\d{4}-\d{2}/.test(d.fecha || "") ? d.fecha.slice(0, 7) : "", idioma: /^[a-z]{2}$/.test(d.idioma || "") ? d.idioma : "", fuente: d.fuente ? String(d.fuente).slice(0, 40) : "" }))
     };
   }
   /* Beneficios por convenio (data/jenny.json → convenios): Jenny ofrece UNO al viajero directo que cotiza.

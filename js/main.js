@@ -291,10 +291,76 @@
     if (sec) sec.hidden = !r;
     if (badge) badge.hidden = !r;
     if (!r) return;
-    const c = $("#resenas-content"); if (c) c.innerHTML = R().resenas(r, { t, lang: currentLang });
+    // Si el HTML de la página ya trae estas mismas reseñas (mismo idioma de la interfaz), no se vuelve a pintar: así el carrusel
+    // no se reinicia segundos después de abrir la página (llegan los datos) ni pierde la pausa del visitante
+    const c = $("#resenas-content"), sc = R().score(r.calificacion, currentLang), q = (el, s) => ((el && el.querySelector(s)) || {}).textContent || "";
+    const sig = [t("rev_pause"), sc, ...r.destacadas.map(d => d.nombre + "|" + d.texto)].join("\n");
+    const cur = c ? [(c.querySelector(".reviews__toggle") || { dataset: {} }).dataset.pause || "", q(c, ".reviews__score"),
+      ...[...c.querySelectorAll(".reviews__item:not([aria-hidden])")].map(li => q(li, "b") + "|" + q(li, "blockquote"))].join("\n") : "";
+    if (c && sig !== cur) c.innerHTML = R().resenas(r, { t, lang: currentLang });
     const bt = document.getElementById("trust-google-txt");
     if (bt) bt.textContent = t("trust_google").replace("{r}", R().score(r.calificacion, currentLang));
     observeReveals();
+    if (c && (sig !== cur || !revStop)) initReviewsCarousel();
+  }
+
+  /* Carrusel de reseñas (10-dic-2026): avanza solo hacia la izquierda sin saltos (bucle con la copia de la lista), y como es una
+     fila con desplazamiento nativo también se mueve con el dedo, el trackpad o el teclado (flechas, con el foco en la fila).
+     Se detiene con el botón de pausa (queda pausado hasta reanudarlo: WCAG 2.2.2), mientras el mouse está encima o hay foco dentro,
+     mientras se toca, con un «Leer más» abierto, fuera de pantalla y con la pestaña oculta. «Reducir movimiento»: más lento.
+     Velocidad: REV_SPEED (píxeles por segundo). Autor de la plataforma: Dr. Mauricio Rodríguez Herrera. */
+  const REV_SPEED = 30;
+  let revStop = null, revPaused = false, revPos = 0;
+  function initReviewsCarousel() {
+    if (revStop) { revStop(); revStop = null; }
+    const wrap = document.querySelector("#resenas .reviews__carousel"), box = wrap && wrap.querySelector(".reviews__marquee"),
+      track = box && box.querySelector(".reviews__track"), btn = wrap && wrap.querySelector(".reviews__toggle");
+    if (!track || !btn) return;
+    const n = track.querySelectorAll(".reviews__item:not([aria-hidden])").length; if (!n) return;
+    const items = track.children, half = () => items[n].offsetLeft - items[0].offsetLeft;
+    // Pantallas muy anchas: más copias (ocultas) para que el bucle nunca deje un hueco al final
+    for (let k = 0; k < 6 && track.scrollWidth < half() * 2 + box.clientWidth; k++)
+      [...items].slice(0, n).forEach(li => { const c = li.cloneNode(true); c.setAttribute("aria-hidden", "true"); c.setAttribute("inert", ""); track.appendChild(c); });
+    const speed = matchMedia("(prefers-reduced-motion: reduce)").matches ? REV_SPEED * 0.6 : REV_SPEED;
+    if (revPos > 0 && revPos < half()) box.scrollLeft = revPos;          // vuelve a pintarse: sigue donde iba
+    let user = revPaused, hover = false, focus = false, touch = false, vis = false, pos = box.scrollLeft, last = 0, raf = 0, tT = 0;
+    const running = () => !user && !hover && !focus && !touch && vis && !document.hidden && !track.querySelector(".review.is-open");
+    const setBtn = () => { btn.hidden = false; btn.setAttribute("aria-pressed", String(user)); btn.setAttribute("aria-label", user ? btn.dataset.play : btn.dataset.pause); wrap.classList.toggle("is-paused", user); };
+    const wrapPos = () => { const h = half(); if (h > 0 && box.scrollLeft >= h) { box.scrollLeft -= h; pos = box.scrollLeft; } };
+    const tick = ts => {
+      raf = 0; if (!running()) { last = 0; return; }
+      const dt = last ? Math.min(64, ts - last) : 0; last = ts;
+      if (Math.abs(box.scrollLeft - pos) > 2) pos = box.scrollLeft;          // la movieron a mano: sigue desde ahí
+      pos += speed * dt / 1000; const h = half(); if (h > 0 && pos >= h) pos -= h;
+      box.scrollLeft = pos; raf = requestAnimationFrame(tick);
+    };
+    const kick = () => { if (!raf && running()) { last = 0; pos = box.scrollLeft; raf = requestAnimationFrame(tick); } };
+    setBtn(); wrap.classList.add("is-js");
+    btn.addEventListener("click", () => { user = revPaused = !user; setBtn(); kick(); });
+    box.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") hover = true; });
+    box.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") { hover = false; kick(); } });
+    box.addEventListener("focusin", () => { focus = true; });
+    box.addEventListener("focusout", e => { if (!box.contains(e.relatedTarget)) { focus = false; kick(); } });
+    box.addEventListener("touchstart", () => { touch = true; clearTimeout(tT); }, { passive: true });
+    const touchEnd = () => { clearTimeout(tT); tT = setTimeout(() => { touch = false; wrapPos(); kick(); }, 2500); };
+    box.addEventListener("touchend", touchEnd, { passive: true }); box.addEventListener("touchcancel", touchEnd, { passive: true });
+    box.addEventListener("scroll", () => { if (!raf && !touch) wrapPos(); }, { passive: true });   // a mano (trackpad, teclado): bucle sin fin
+    // «Leer más»: solo en los textos que no caben; abierto, el carrusel espera
+    const fit = () => track.querySelectorAll(".review__more").forEach(b => { const q = b.previousElementSibling; if (!b.closest(".is-open")) b.hidden = !(q && q.scrollHeight > q.clientHeight + 2); });
+    fit();
+    track.addEventListener("click", e => {
+      const b = e.target.closest(".review__more"); if (!b) return;
+      const f = b.closest(".review"), open = !f.classList.contains("is-open");
+      if (!b.dataset.more) b.dataset.more = b.textContent;
+      f.classList.toggle("is-open", open); b.setAttribute("aria-expanded", String(open)); b.textContent = open ? b.dataset.less : b.dataset.more;
+      if (!open) kick();
+    });
+    const io = "IntersectionObserver" in window ? new IntersectionObserver(es => { vis = es[es.length - 1].isIntersecting; kick(); }) : null;
+    if (io) io.observe(box); else vis = true;
+    const onVis = () => kick(), onResize = () => { fit(); kick(); };
+    document.addEventListener("visibilitychange", onVis); addEventListener("resize", onResize, { passive: true });
+    revStop = () => { revPos = box.scrollLeft; if (io) io.disconnect(); if (raf) cancelAnimationFrame(raf); clearTimeout(tT); document.removeEventListener("visibilitychange", onVis); removeEventListener("resize", onResize); };
+    kick();
   }
 
   /* ---------- Ficha de experiencia ---------- */
@@ -517,7 +583,7 @@
   /* ---------- Hero ---------- */
   function initHero() {
     const slides = $$(".hero__slide");
-    if (slides.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (slides.length < 2) return;       // con «reducir movimiento» cambian igual, con fundido y sin zoom (CSS)
     // Las fotos 2 y 3 (data-bg) se piden cuando la página ya cargó: no compiten con la primera ni con el texto
     const lazy = () => slides.forEach(s => { if (s.dataset.bg) { s.style.backgroundImage = "url('" + s.dataset.bg + "')"; s.removeAttribute("data-bg"); } });
     if (document.readyState === "complete") setTimeout(lazy, 1200); else addEventListener("load", () => setTimeout(lazy, 1200), { once: true });
@@ -701,6 +767,7 @@
     applyI18n();
     langHint();
     observeReveals();
+    initReviewsCarousel();       // con el HTML base; se vuelve a conectar cuando llegan los datos
     requestAnimationFrame(() => $$(".hero .reveal").forEach(el => el.classList.add("in")));
     if (D()) D().load(undefined, currentLang).then(() => {
       renderAllData();
